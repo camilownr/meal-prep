@@ -68,7 +68,7 @@ summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var
 details[open] summary::after{transform:rotate(-135deg)}
 .cart .row{opacity:.7}
 .txt{background:none;border:0;color:var(--red);font-weight:600;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border-radius:14px;padding:4px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:4px;background:var(--card);border-radius:14px;padding:4px}
 .seg button{border:0;border-radius:11px;min-height:46px;background:none;font-weight:600;font-size:15px;cursor:pointer;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .mhead{background:var(--card);color:var(--ink);border-radius:18px;padding:14px 16px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -86,11 +86,11 @@ details[open] summary::after{transform:rotate(-135deg)}
 .prep li.done .n{background:var(--line);color:var(--mute)}
 .acts{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
 .note{font-size:13px;color:var(--mute);text-align:center;margin-top:28px}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px max(4vw,14px,calc((100vw - 640px)/2)) calc(8px + var(--safe-b))}
-nav.tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;text-decoration:none;color:var(--mute);font-weight:600;font-size:16px}
-nav.tabs a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(3vw,10px,calc((100vw - 640px)/2)) calc(6px + var(--safe-b))}
+nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:14px;text-decoration:none;color:var(--mute);font-weight:600;font-size:13px}
+nav.tabs a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current=page]{background:var(--a-soft);color:var(--a)}
-nav.tabs .badge{font:600 13px Inter,sans-serif;background:var(--a);color:#fff;border-radius:20px;padding:1px 7px}
+nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 8px);font:600 12px Inter,sans-serif;background:var(--a);color:#fff;border-radius:20px;padding:0 6px;line-height:18px}
 nav.tabs a:not([aria-current]) .badge{background:var(--card);color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:7;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;font-size:15px;max-width:calc(100vw - 28px);transition:opacity .2s,transform .2s}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -138,8 +138,54 @@ nav.tabs a:not([aria-current]) .badge{background:var(--card);color:var(--mute)}
 .week i em{position:absolute;left:0;right:0;bottom:0;background:var(--a);opacity:.85}
 .week button[aria-current=date]{color:var(--ink);font-weight:700}
 .badge.t{background:var(--a)}
+/* Kochen: Nährwerte + Mittag-Hinweis */
+.kc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.kc span{background:var(--bg);border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.info{background:var(--a-soft);color:var(--ink);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}
+.info b{color:var(--a)}
+/* Gewicht */
+.gcard{background:var(--card);border-radius:18px;padding:16px;margin-top:6px}
+.gcard h2{font-size:28px}
+.gcard>p{margin:2px 0 12px;color:var(--mute);font-size:14px}
+.gform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.gform label{font-size:13px;color:var(--mute);font-weight:500}
+.gin{display:block;width:100%;min-height:52px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);font:600 19px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.gin:focus{outline:3px solid var(--a);outline-offset:1px}
+.kgw{position:relative}.kgw .gin{padding-right:38px}.kgw em{position:absolute;right:12px;bottom:15px;font-style:normal;color:var(--mute);font-weight:600}
+.pbtn{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;min-height:54px;background:var(--a);color:#fff;font-weight:600;font-size:17px;cursor:pointer}
+.pbtn:active{transform:scale(.98)}
+.gerr{color:#b3261e;font-size:14px;margin-top:6px;min-height:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center}
+.stat small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.stat b{display:block;font:700 26px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:2px}
+.stat i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.stat .up{color:#b3261e}.stat .dn{color:var(--a)}
+.rseg{margin-top:14px}
+.rseg button{font-size:14px;min-height:42px}
+.chart{background:var(--card);border-radius:18px;padding:10px 6px 4px;margin-top:8px;position:relative;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:240px;overflow:visible}
+.chart text{fill:var(--mute);font:500 11px Inter,system-ui,sans-serif}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ln{fill:none;stroke:var(--a);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .tr{fill:none;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:5 4;opacity:.8}
+.chart .ar{fill:var(--a);opacity:.08}
+.chart .dt{fill:var(--bg);stroke:var(--a);stroke-width:2}
+.chart .gd{stroke:var(--ink);stroke-width:1;opacity:.35}
+.chart .hl{fill:var(--a);stroke:var(--bg);stroke-width:2}
+.tip{position:absolute;top:6px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:3px 9px;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.tip small{font-weight:400;opacity:.8;margin-left:4px}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mute);padding:2px 0 6px}
+.legend span::before{content:"";display:inline-block;width:18px;height:0;border-top:2.5px solid var(--a);vertical-align:middle;margin-right:6px}
+.legend span.t::before{border-top:2px dashed var(--mute)}
+.gempty{display:grid;place-content:center;height:240px;text-align:center;color:var(--mute);font-size:15px;padding:0 20px}
+.glist .row{cursor:default}
+.glist .amt{margin-left:auto}
+.del{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:var(--bg);color:var(--mute);font-size:20px;cursor:pointer}
+.bk{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:6px}
 [hidden]{display:none!important}
 @media(min-width:700px){.top h1{font-size:42px}}
+@media(max-width:350px){nav.tabs a{font-size:12px}.stat b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.row,.bar i,.toast,summary::after,.ring .fgc,.sw,.sw::after{transition:none}}
 </style>
 </head>
@@ -178,66 +224,82 @@ nav.tabs a:not([aria-current]) .badge{background:var(--card);color:var(--mute)}
   <div class="sticky"><div class="seg" id="seg"></div></div>
   <div id="meal"></div>
 </section>
-<p class="note">Mengen nach deinem Meal-Prep-Plan. Wasser und Häkchen werden nur in diesem Browser gespeichert.</p>
+<section id="v-gewicht" hidden>
+  <div class="gcard">
+    <h2>Gewicht eintragen</h2>
+    <p>Nüchtern: morgens nach dem Aufstehen und nach der Toilette, vor dem Essen und Trinken.</p>
+    <form id="gForm" novalidate>
+      <div class="gform">
+        <label>Datum<input class="gin" type="date" id="gDate" required></label>
+        <label class="kgw">Gewicht<input class="gin" type="text" inputmode="decimal" id="gVal" placeholder="z. B. 75,4" autocomplete="off" required><em>kg</em></label>
+      </div>
+      <div class="gerr" id="gErr" role="alert"></div>
+      <button class="pbtn" type="submit" id="gSave">Speichern</button>
+    </form>
+  </div>
+  <div class="stats" id="gStats"></div>
+  <div class="seg rseg" id="gRange" style="--n:5" aria-label="Zeitraum"></div>
+  <div class="chart" id="gChart"></div>
+  <details class="glist" id="gListBox"><summary id="gListSum">Alle Einträge</summary><ul id="gList"></ul>
+    <div class="bk"><button class="txt" type="button" id="gExport">Sicherung speichern</button><button class="txt" type="button" id="gImport">Sicherung laden</button></div>
+    <input type="file" id="gFile" accept="application/json,.json" hidden>
+  </details>
+</section>
+<p class="note">Mengen nach deinem Meal-Prep-Plan. Wasser, Häkchen und Gewicht werden nur in diesem Browser gespeichert. Fürs Gewicht ab und zu eine Sicherung speichern.</p>
 </main>
 <nav class="tabs" aria-label="Ansicht">
   <a href="#heute" id="t-heute"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Heute <span class="badge" id="badgeT">0</span></a>
   <a href="#einkauf" id="t-einkauf"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Einkauf <span class="badge" id="badge">0</span></a>
   <a href="#mahlzeiten" id="t-mahlzeiten"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M12 3v4M8 5v2M16 5v2"/></svg>Kochen</a>
+  <a href="#gewicht" id="t-gewicht"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0"/><path d="M12 9.5l1.5-2"/></svg>Gewicht</a>
 </nav>
 <div class="toast" id="toast" role="status"><span id="toastTxt"></span><button type="button" id="undo">Rückgängig</button></div>
 <script>
 {
-const SECT=[['obst','Obst'],['gemuese','Gemüse'],['fleisch','Fleisch'],['kuehl','Kühlregal'],['getreide','Nudeln, Reis & Getreide'],['konserven','Konserven'],['nuesse','Nüsse & Samen'],['suess','Honig & Süßes'],['oel','Öl'],['gewuerze','Gewürze']];
+const SECT=[['obst','Obst'],['gemuese','Gemüse'],['fleisch','Fleisch'],['kuehl','Kühlregal'],['tk','Tiefkühl'],['getreide','Nudeln & Getreide'],['konserven','Konserven'],['nuesse','Samen & Kerne'],['suess','Honig & Süßes'],['oel','Öl'],['gewuerze','Gewürze']];
 const nf=(x,d=1)=>x.toLocaleString('de-AT',{maximumFractionDigits:d});
 const ING={
  banane:{n:'Bananen (groß)',s:'obst',u:'Stück'},
  heidelbeeren:{n:'Heidelbeeren',s:'obst',u:'g',h:()=>'frisch oder TK'},
  kiwi:{n:'Kiwi',s:'obst',u:'Stück'},
- kartoffeln:{n:'Kartoffeln',s:'gemuese',u:'g'},
+ brokkoli:{n:'Brokkoli',s:'gemuese',u:'g',h:(q,shop)=>shop?(n=>'≈ '+n+(n===1?' Kopf':' Köpfe'))(Math.max(1,Math.round(q/300))):''},
  karotten:{n:'Karotten',s:'gemuese',u:'g'},
- paprika:{n:'Rote Paprika',s:'gemuese',u:'g'},
- brokkoli:{n:'Brokkoli',s:'gemuese',u:'g'},
- zwiebel:{n:'Zwiebeln',s:'gemuese',u:'Stück'},
+ paprika:{n:'Rote Paprika',s:'gemuese',u:'g',h:(q,shop)=>shop?'≈ '+Math.max(1,Math.ceil(q/150))+' Stück':''},
+ zwiebel:{n:'Zwiebeln (klein)',s:'gemuese',u:'Stück'},
  knoblauch:{n:'Knoblauch',s:'gemuese',u:'Zehen',h:q=>'≈ '+Math.ceil(q/10)+' Knolle'},
- haehnchen:{n:'Hähnchenbrust',s:'fleisch',u:'g'},
+ haehnchen:{n:'Hähnchenbrust',s:'fleisch',u:'g',h:(q,shop)=>shop?'Verbrauchsdatum prüfen – fürs Dienstag-Kochen ggf. einfrieren':''},
  skyr:{n:'Skyr',s:'kuehl',u:'g'},
+ milch:{n:'Magermilch',s:'kuehl',u:'ml'},
  parmesan:{n:'Parmesan',s:'kuehl',u:'g'},
- ei:{n:'Eier',s:'kuehl',u:'Stück'},
+ erbsen:{n:'TK-Erbsen',s:'tk',u:'g'},
  hafer:{n:'Haferflocken',s:'getreide',u:'g'},
- reis:{n:'Basmatireis (trocken)',s:'getreide',u:'g'},
  nudeln:{n:'Nudeln (trocken)',s:'getreide',u:'g'},
- bohnen:{n:'Kidneybohnen',s:'konserven',u:'g',d:240,du:['Dose','Dosen'],h:(q,shop)=>shop?nf(Math.round(q))+' g abgetropft · Dose 420 g (240 g abgetropft)':'abgetropft · ≈ '+nf(q/240,1)+' Dosen'},
+ bohnen:{n:'Kidneybohnen',s:'konserven',u:'g',d:240,du:['Dose','Dosen'],h:(q,shop)=>shop?nf(Math.round(q))+' g abgetropft · Dose ≈ 240 g abgetropft':'abgetropft · ≈ '+nf(q/240,1)+(q/240<=1.05?' Dose':' Dosen')},
  tomaten:{n:'Passierte Tomaten',s:'konserven',u:'g',d:500,du:['Packung','Packungen'],h:(q,shop)=>shop?nf(Math.round(q))+' g · Packung à 500 g':'≈ '+nf(q/500,1)+' Packungen à 500 g'},
- mandeln:{n:'Mandeln',s:'nuesse',u:'g'},
- kuerbis:{n:'Kürbiskerne',s:'nuesse',u:'g'},
  lein:{n:'Leinsamen, geschrotet',s:'nuesse',u:'g'},
  sonnen:{n:'Sonnenblumenkerne',s:'nuesse',u:'g'},
  honig:{n:'Honig',s:'suess',u:'g'},
  oel:{n:'Olivenöl',s:'oel',u:'g'},
- kreuz:{n:'Kreuzkümmel',s:'gewuerze'},
- paprikap:{n:'Paprikapulver (edelsüß + geräuchert)',s:'gewuerze'},
- chili:{n:'Chili',s:'gewuerze'},
- basilikum:{n:'Basilikum',s:'gewuerze'},
  oregano:{n:'Oregano',s:'gewuerze'},
- pfeffer:{n:'Pfeffer',s:'gewuerze'},
+ basilikum:{n:'Basilikum',s:'gewuerze'},
+ paprikap:{n:'Paprikapulver, geräuchert',s:'gewuerze'},
+ kreuz:{n:'Kreuzkümmel',s:'gewuerze'},
  salz:{n:'Jodsalz',s:'gewuerze'}
 };
 const MEALS=[
- {id:'fr',name:'Frühstück',short:'Frühstück',dish:'Skyr-Hafer-Shake',cook:1,shop:5,
-  items:[['hafer',75],['skyr',250],['banane',2],['heidelbeeren',100],['honig',30],['mandeln',25],['kuerbis',15],['lein',10],['sonnen',15],['kiwi',1]],
-  steps:['Alle Zutaten in den Mixer geben.','Mit Wasser zur gewünschten Konsistenz mixen.']},
- {id:'mi',name:'Mittagessen',short:'Mittag',dish:'Chicken-Chili mit Kartoffeln und Reis',cook:2,shop:5,
-  items:[['haehnchen',135],['bohnen',150],['kartoffeln',250],['reis',100],['tomaten',1000/3],['karotten',80],['paprika',80],['oel',13.5],['zwiebel',.5],['knoblauch',1],['kreuz'],['paprikap'],['chili'],['pfeffer'],['salz']],
-  steps:['Hähnchen würfeln, Kartoffeln und Karotten würfeln, Paprika und Zwiebel schneiden.','Hähnchen im Olivenöl portionsweise anbraten, Zwiebel und Knoblauch kurz mitbraten.','Kartoffeln, Karotten, Paprika, passierte Tomaten und etwas Wasser dazugeben und würzen.','15–25 Minuten köcheln, bis die Kartoffeln weich sind und das Hähnchen durchgegart ist.','Kidneybohnen in den letzten 5–10 Minuten dazugeben.','Reis separat kochen, alles gleichmäßig portionieren.']},
- {id:'ab',name:'Abendessen',short:'Abend',dish:'Mediterrane Chicken-Pasta',cook:2,shop:5,
-  items:[['haehnchen',135],['nudeln',150],['tomaten',1000/3],['brokkoli',100],['paprika',100],['karotten',100],['parmesan',25],['ei',1],['oel',20],['knoblauch',1],['basilikum'],['oregano'],['pfeffer'],['salz']],
-  steps:['Nudeln bissfest kochen, etwas Nudelwasser aufheben.','Hähnchen würfeln und im Olivenöl anbraten.','Karotten, Paprika und Brokkoli dazugeben und einige Minuten garen.','Passierte Tomaten und Knoblauch einrühren, würzen.','Parmesan und etwas Nudelwasser einrühren, bis die Sauce cremig ist.','Nudeln unterheben und portionieren.','Pro Portion 1 Ei dazu.']}
+ {id:'fr',name:'Frühstück',short:'Frühstück',dish:'Skyr-Hafer-Shake',cook:1,shop:5,kc:['≈ 1.025 kcal','≈ 57 g Protein'],tip:'Jeden Morgen frisch mixen.',
+  items:[['skyr',300],['milch',300],['hafer',55],['banane',2],['heidelbeeren',100],['kiwi',1],['honig',25],['sonnen',15],['lein',10]],
+  steps:['Skyr, Magermilch und Haferflocken in den Mixer geben.','Bananen, Heidelbeeren und die geschälte Kiwi dazu.','Honig, Sonnenblumenkerne und Leinsamen dazugeben.','Kurz und kräftig mixen, bis alles cremig ist.']},
+ {id:'ab',name:'Abendessen',short:'Abendessen',dish:'Hähnchen-Bohnen-Ragù mit Nudeln',cook:2,shop:5,kc:['≈ 1.255 kcal','92 g Protein','185 g KH','19 g Fett'],tip:'<b>Sonntag 2 Portionen</b> (Mo + Di), <b>Dienstag 3 Portionen</b> (Mi–Fr). Freitagsportion gleich einfrieren.',
+  items:[['haehnchen',200],['nudeln',120],['bohnen',120],['tomaten',1000/3],['erbsen',100],['brokkoli',120],['karotten',80],['paprika',80],['zwiebel',1],['knoblauch',1],['parmesan',15],['oel',5],['oregano'],['basilikum'],['paprikap'],['kreuz'],['salz']],
+  steps:['Nudeln in Salzwasser bissfest kochen und abgießen.','Hähnchen würfeln, Zwiebel und Knoblauch hacken, Karotten und Paprika klein schneiden, Brokkoli in Röschen teilen.','Hähnchen und Zwiebel im Olivenöl anbraten, Knoblauch kurz mitbraten.','Karotten und Paprika dazugeben und kurz mitbraten.','Passierte Tomaten, Oregano, Basilikum, geräuchertes Paprikapulver, Kreuzkümmel und Jodsalz dazu, ca. 15 Minuten köcheln lassen.','Kidneybohnen (abgetropft), Brokkoli und TK-Erbsen in den letzten 5–7 Minuten dazugeben, damit der Brokkoli nicht matschig wird.','Nudeln untermischen, portionieren und Parmesan darüber.','In flachen Behältern rasch abkühlen lassen, in den Kühlschrank (max. 4 °C). Beim Aufwärmen vollständig durcherhitzen.']}
 ];
-const KEY='mealprep-v1';
-let st={shop:{},cook:{},bought:{},done:{},steps:{},meal:'mi'};
+const KEY='mealprep-v2';
+let st={shop:{},cook:{},bought:{},done:{},steps:{},meal:'ab'};
 MEALS.forEach(m=>{st.shop[m.id]=m.shop;st.cook[m.id]=m.cook;st.done[m.id]={};st.steps[m.id]={}});
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s,done:{...st.done,...(s.done||{})},steps:{...st.steps,...(s.steps||{})}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s,shop:{...st.shop,...(s.shop||{})},cook:{...st.cook,...(s.cook||{})},done:{...st.done,...(s.done||{})},steps:{...st.steps,...(s.steps||{})}}}catch(e){}
+if(!MEALS.some(m=>m.id===st.meal))st.meal='ab';
+try{localStorage.removeItem('mealprep-v1')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const meal=id=>MEALS.find(m=>m.id===id);
@@ -246,6 +308,7 @@ function amt(id,q,shop){
  const u=ING[id].u;if(q==null||!u)return'';
  if(shop&&ING[id].d){const n=Math.ceil(q/ING[id].d);return n+' '+ING[id].du[n===1?0:1]}
  if(u==='g')return q>=1000?nf(q/1000,2)+' kg':(q>=100?nf(Math.round(q)):nf(Math.round(q*10)/10))+' g';
+ if(u==='ml')return q>=1000?nf(q/1000,2)+' L':nf(Math.round(q))+' ml';
  const v=shop?Math.ceil(q):q;return nf(v)+' '+u;
 }
 function totals(){
@@ -262,7 +325,7 @@ function stepper(attrD,attrI,val,label){
  return `<div class="step"><button class="ib" type="button" ${attrD} aria-label="${label} weniger">−</button><b>${val}</b><button class="ib" type="button" ${attrI} aria-label="${label} mehr">+</button></div>`;
 }
 function renderShop(){
- $('shopSteps').innerHTML=MEALS.map(m=>`<div class="pc" style="--c:var(--${m.id})">${stepper(`data-sd="${m.id}"`,`data-si="${m.id}"`,st.shop[m.id],m.name)}<small>${m.short} · Tage</small></div>`).join('');
+ $('shopSteps').style.gridTemplateColumns=`repeat(${MEALS.length},minmax(0,1fr))`;$('shopSteps').innerHTML=MEALS.map(m=>`<div class="pc" style="--c:var(--${m.id})">${stepper(`data-sd="${m.id}"`,`data-si="${m.id}"`,st.shop[m.id],m.name)}<small>${m.short} · Tage</small></div>`).join('');
  const t=totals(),ids=Object.keys(t),open=ids.filter(i=>!st.bought[i]),got=ids.filter(i=>st.bought[i]);
  let html=SECT.map(([s,label])=>{
   const its=open.filter(i=>ING[i].s===s);if(!its.length)return'';
@@ -278,22 +341,24 @@ function renderShop(){
  $('badge').textContent=open.length;
 }
 function renderSeg(){
- $('seg').innerHTML=MEALS.map(m=>`<button type="button" data-meal="${m.id}" style="--c:var(--${m.id})" aria-pressed="${st.meal===m.id}">${m.short}</button>`).join('');
+ $('seg').style.setProperty('--n',MEALS.length);$('seg').innerHTML=MEALS.map(m=>`<button type="button" data-meal="${m.id}" style="--c:var(--${m.id})" aria-pressed="${st.meal===m.id}">${m.short}</button>`).join('');
 }
 function renderMeal(){
  const m=meal(st.meal)||MEALS[0],n=st.cook[m.id],sd=st.steps[m.id]||{};
  const doneN=Object.keys(st.done[m.id]).length;
- $('meal').innerHTML=`<div class="mhead" style="--c:var(--${m.id})"><div><h2>${m.name}</h2><p>${m.dish}</p></div><div>${stepper(`data-cd="${m.id}"`,`data-ci="${m.id}"`,n,'Portionen')}<small>Portionen</small></div></div>
+ $('meal').innerHTML=`<div class="mhead" style="--c:var(--${m.id})"><div><h2>${m.name}</h2><p>${m.dish} · pro Portion</p><div class="kc">${m.kc.map(x=>`<span>${x}</span>`).join('')}</div></div><div>${stepper(`data-cd="${m.id}"`,`data-ci="${m.id}"`,n,'Portionen')}<small>Portionen</small></div></div>
+ <div class="info">${m.tip}</div>
  <h2 class="sec">Zutaten<span>${doneN} von ${m.items.length} bereit</span></h2>
  <ul style="--k:var(--${m.id})">${m.items.map(([id,q])=>row(id,q==null?null:q*n,`data-done="${m.id}:${id}"`,!!st.done[m.id][id],false)).join('')}</ul>
  <h2 class="sec">Zubereitung<span>antippen zum Abhaken</span></h2>
  <ol class="prep" style="--c:var(--${m.id});padding:0;margin:0">${m.steps.map((s,i)=>`<li class="${sd[i]?'done':''}" data-st="${m.id}:${i}" tabindex="0" role="checkbox" aria-checked="${!!sd[i]}"><span class="n">${i+1}</span><span>${s}</span></li>`).join('')}</ol>
- <div class="acts"><button class="txt" type="button" data-reset="${m.id}">Häkchen zurücksetzen</button></div>`;
+ <div class="acts"><button class="txt" type="button" data-reset="${m.id}">Häkchen zurücksetzen</button></div>
+ <div class="info"><b>Mittag:</b> Kantine im Zivildienst – nicht geplant. Frühstück + Abendessen ≈ 2.280 kcal, bei ≈ 3.300 kcal Tagesziel bleiben mittags ≈ 1.020 kcal.</div>`;
  $('sub').textContent=m.dish;
 }
 let undoFn=null,tmr=0;
 function toast(msg,fn){
- undoFn=fn;$('toastTxt').textContent=msg;$('toast').classList.add('on');
+ undoFn=fn;$('undo').hidden=!fn;$('toastTxt').textContent=msg;$('toast').classList.add('on');
  clearTimeout(tmr);tmr=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},4000);
 }
 const rm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -383,10 +448,120 @@ document.addEventListener('change',e=>{
 let lastToday=iso(noon(new Date()));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const n=noon(new Date());if(iso(n)!==lastToday){lastToday=iso(n);cur=n}renderHeute()});
 
+/* ---------- Gewicht: Nüchterngewicht + Verlauf ---------- */
+const GKEY='mealprep-gewicht-v1';
+const RANGES=[['w','Woche',7],['m','Monat',30],['q','3 Mon.',91],['y','Jahr',365],['a','Alles',0]];
+let gw={e:{},range:'m'};
+try{const s=JSON.parse(localStorage.getItem(GKEY));if(s)gw={...gw,...s,e:s.e||{}}}catch(e){}
+const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(gw))}catch(e){}};
+const dOf=k=>{const[y,m,d]=k.split('-');return new Date(+y,m-1,+d,12)};
+const f1=v=>v.toLocaleString('de-AT',{minimumFractionDigits:1,maximumFractionDigits:1});
+const kg=v=>f1(v)+' kg';
+const dlab=(d,y)=>d.toLocaleDateString('de-AT',y?{day:'numeric',month:'numeric',year:'2-digit'}:{day:'numeric',month:'numeric'});
+const gkeys=()=>Object.keys(gw.e).sort();
+function trendOf(k){const d=dOf(k),from=iso(addD(d,-6));const vs=gkeys().filter(x=>x>=from&&x<=k).map(x=>gw.e[x]);return vs.reduce((a,b)=>a+b,0)/vs.length}
+function gRangeStart(){const t=noon(new Date()),r=RANGES.find(x=>x[0]===gw.range)||RANGES[1];
+ if(r[2])return addD(t,-(r[2]-1));const ks=gkeys();return ks.length?dOf(ks[0]):t}
+function renderGewicht(){
+ const today=noon(new Date()),tk=iso(today);
+ const di=$('gDate');di.max=tk;if(!di.value)di.value=tk;
+ const ks=gkeys(),start=gRangeStart(),sk=iso(start);
+ const pts=ks.filter(k=>k>=sk&&k<=tk).map(k=>({k,d:dOf(k),v:gw.e[k],t:trendOf(k)}));
+ if(!$('gVal').value&&gw.e[di.value]!=null)$('gVal').value=nf(gw.e[di.value],1);
+ $('gSave').textContent=gw.e[di.value]!=null?'Eintrag ändern':'Speichern';
+ // Kennzahlen
+ const last=ks.length?ks[ks.length-1]:null;
+ const wk=ks.filter(k=>k>=iso(addD(today,-6)));
+ const avg=wk.length?wk.reduce((a,k)=>a+gw.e[k],0)/wk.length:null;
+ const ch=pts.length>=2?pts[pts.length-1].v-pts[0].v:null;
+ const rl=(RANGES.find(x=>x[0]===gw.range)||RANGES[1])[1];
+ $('gStats').innerHTML=`<div class="stat"><small>Aktuell</small><b>${last?f1(gw.e[last]):'–'}</b><i>${last?(last===tk?'heute':dlab(dOf(last))):'kg'}</i></div>
+ <div class="stat"><small>Ø 7 Tage</small><b>${avg!=null?f1(avg):'–'}</b><i>${wk.length} Messung${wk.length===1?'':'en'}</i></div>
+ <div class="stat"><small>Veränderung</small><b class="${ch>0.04?'up':ch<-0.04?'dn':''}">${ch!=null?(ch>0?'+':ch<0?'−':'±')+f1(Math.abs(ch)):'–'}</b><i>${rl}</i></div>`;
+ $('gRange').innerHTML=RANGES.map(([id,l])=>`<button type="button" data-gr="${id}" aria-pressed="${gw.range===id}">${l}</button>`).join('');
+ drawChart(pts,start,today);
+ // Liste
+ $('gListSum').textContent=`Alle Einträge (${ks.length})`;
+ $('gList').innerHTML=ks.slice().reverse().map(k=>`<li><div class="row"><span class="nm">${WDL[dOf(k).getDay()]}<small>${dlab(dOf(k),1)}</small></span><span class="amt">${kg(gw.e[k])}</span><button class="del" type="button" data-gdel="${k}" aria-label="Eintrag ${dlab(dOf(k),1)} löschen">×</button></div></li>`).join('')||'<li class="empty">Noch keine Einträge.</li>';
+}
+let gPts=[],gGeo=null;
+function drawChart(pts,start,end){
+ const box=$('gChart');gPts=pts;
+ if(!pts.length){box.innerHTML=`<div class="gempty">${gkeys().length?'Keine Einträge in diesem Zeitraum.':'Trag oben dein erstes Gewicht ein – dann erscheint hier der Verlauf.'}</div>`;gGeo=null;return}
+ const W=Math.max(280,box.clientWidth-12),H=240,pl=36,pr=12,pt=30,pb=26;
+ const t0=start.getTime(),t1=Math.max(end.getTime(),t0+864e5);
+ const X=d=>pl+(d.getTime()-t0)/(t1-t0)*(W-pl-pr);
+ const showT=pts.length>=3;
+ const vals=pts.map(p=>p.v).concat(showT?pts.map(p=>p.t):[]);
+ let mn=Math.min(...vals),mx=Math.max(...vals);
+ if(mx-mn<1){const c=(mx+mn)/2;mn=c-.5;mx=c+.5}
+ const span=mx-mn,stp=span<=2?.5:span<=5?1:span<=10?2:5;
+ mn=Math.floor((mn-stp*.15)/stp)*stp;mx=Math.ceil((mx+stp*.15)/stp)*stp;
+ const Y=v=>pt+(mx-v)/(mx-mn)*(H-pt-pb);
+ let g='';
+ for(let v=mn;v<=mx+1e-9;v+=stp){const y=Y(v).toFixed(1);g+=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text x="${pl-6}" y="${+y+4}" text-anchor="end">${nf(v,1)}</text>`}
+ // x-Achse
+ const days=Math.round((t1-t0)/864e5);let ticks=[];
+ if(days<=7){for(let i=0;i<=days;i++)ticks.push([addD(start,i),WD[addD(start,i).getDay()]])}
+ else{const n=W<380?4:5;for(let i=0;i<n;i++){const d=new Date(t0+(t1-t0)*i/(n-1));ticks.push([d,days>200?d.toLocaleDateString('de-AT',{month:'short',year:'2-digit'}):dlab(d)])}}
+ ticks.forEach(([d,l],i)=>{const anc=i===0?'start':i===ticks.length-1?'end':'middle';g+=`<text x="${X(d).toFixed(1)}" y="${H-6}" text-anchor="${days<=7?'middle':anc}">${l}</text>`});
+ const P=pts.map(p=>[X(p.d),Y(p.v)]);
+ const path=P.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+ if(P.length>1)g+=`<path class="ar" d="${path} L${P[P.length-1][0].toFixed(1)} ${H-pb} L${P[0][0].toFixed(1)} ${H-pb} Z"/>`;
+ if(showT)g+=`<path class="tr" d="${pts.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p.t).toFixed(1)).join(' ')}"/>`;
+ if(P.length>1)g+=`<path class="ln" d="${path}"/>`;
+ const r=3.5;
+ if(pts.length<=40)g+=P.map(q=>`<circle class="dt" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r}"/>`).join('');
+ g+=`<line class="gd" id="gGuide" y1="${pt-8}" y2="${H-pb}" hidden/><circle class="hl" id="gHl" r="5.5" hidden/>`;
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gewichtsverlauf: ${pts.length} Messungen von ${kg(Math.min(...pts.map(p=>p.v)))} bis ${kg(Math.max(...pts.map(p=>p.v)))}">${g}</svg><div class="tip" id="gTip" hidden></div><div class="legend"><span>Gewicht</span>${showT?'<span class="t">Ø 7 Tage (Trend)</span>':''}</div>`;
+ gGeo={W,P};
+ const svg=box.querySelector('svg');
+ const pick=e=>{const rc=svg.getBoundingClientRect(),x=(e.clientX-rc.left)*(W/rc.width);let bi=0,bd=1e9;P.forEach((q,i)=>{const dd=Math.abs(q[0]-x);if(dd<bd){bd=dd;bi=i}});showTip(bi)};
+ svg.addEventListener('pointermove',pick);svg.addEventListener('pointerdown',pick);
+ svg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hideTip()});
+ showTip(P.length-1,true);
+}
+function showTip(i,quiet){
+ if(!gGeo)return;const q=gGeo.P[i],p=gPts[i];const svg=$('gChart').querySelector('svg');
+ const gd=$('gGuide'),hl=$('gHl'),tip=$('gTip');
+ if(!quiet){gd.removeAttribute('hidden');gd.setAttribute('x1',q[0]);gd.setAttribute('x2',q[0])}else gd.setAttribute('hidden','');
+ hl.removeAttribute('hidden');hl.setAttribute('cx',q[0]);hl.setAttribute('cy',q[1]);
+ const sc=svg.getBoundingClientRect().width/gGeo.W;
+ tip.hidden=false;tip.innerHTML=`${kg(p.v)}<small>${dlab(p.d,1)}${gPts.length>=3?' · Ø '+f1(p.t):''}</small>`;
+ const w=tip.offsetWidth,bx=$('gChart').clientWidth;
+ tip.style.left=Math.min(bx-w/2-4,Math.max(w/2+4,6+q[0]*sc))+'px';
+}
+function hideTip(){if(!gGeo)return;showTip(gGeo.P.length-1,true)}
+$('gForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const k=$('gDate').value,raw=$('gVal').value.trim().replace(',','.'),v=Math.round(parseFloat(raw)*10)/10;
+ if(!k||k>iso(noon(new Date()))){$('gErr').textContent='Bitte ein Datum bis heute wählen.';return}
+ if(!/^\d{2,3}([.]\d{1,2})?$/.test(raw)||!(v>=30&&v<=250)){$('gErr').textContent='Bitte ein Gewicht zwischen 30 und 250 kg eingeben, z. B. 75,4.';return}
+ $('gErr').textContent='';
+ const prev=gw.e[k];gw.e[k]=v;gsave();$('gVal').value='';$('gVal').blur();renderGewicht();
+ toast(prev!=null?`${dlab(dOf(k))}: ${kg(prev)} → ${kg(v)}`:`${kg(v)} gespeichert`,()=>{if(prev!=null)gw.e[k]=prev;else delete gw.e[k];gsave();renderGewicht()});
+});
+$('gDate').addEventListener('change',()=>{const k=$('gDate').value;$('gVal').value=gw.e[k]!=null?nf(gw.e[k],1):'';$('gErr').textContent='';renderGewicht()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.gr){gw.range=b.dataset.gr;gsave();renderGewicht()}
+ if(b.dataset.gdel){const k=b.dataset.gdel,v=gw.e[k];delete gw.e[k];gsave();if($('gDate').value===k)$('gVal').value='';renderGewicht();toast(`Eintrag ${dlab(dOf(k))} gelöscht`,()=>{gw.e[k]=v;gsave();renderGewicht()})}
+ if(b.id==='gExport'){const blob=new Blob([JSON.stringify({app:'meal-prep-gewicht',v:1,e:gw.e},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gewicht-sicherung-'+iso(noon(new Date()))+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+ if(b.id==='gImport')$('gFile').click();
+});
+$('gFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text()),src=d.e||d;let n=0;const prev={...gw.e};
+  Object.entries(src).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof v==='number'&&v>=30&&v<=250){gw.e[k]=Math.round(v*10)/10;n++}});
+  if(!n)throw 0;gsave();renderGewicht();toast(`${n} Einträge geladen`,()=>{gw.e=prev;gsave();renderGewicht()})}
+ catch(err){toast('Datei ist keine gültige Gewicht-Sicherung',null)}
+});
+let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!$('v-gewicht').hidden)renderGewicht()},150)});
+
 function route(){
- const v=location.hash==='#mahlzeiten'?'mahlzeiten':location.hash==='#einkauf'?'einkauf':'heute';
- ['heute','einkauf','mahlzeiten'].forEach(x=>{$('v-'+x).hidden=x!==v;const t=$('t-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
- if(v==='einkauf')$('sub').textContent='Einkaufsliste nach Abteilungen';else if(v==='heute'){$('sub').textContent='Wasser, Supplements & Hautpflege';renderHeute()}else renderMeal();
+ const v=location.hash==='#mahlzeiten'?'mahlzeiten':location.hash==='#einkauf'?'einkauf':location.hash==='#gewicht'?'gewicht':'heute';
+ ['heute','einkauf','mahlzeiten','gewicht'].forEach(x=>{$('v-'+x).hidden=x!==v;const t=$('t-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+ if(v==='einkauf')$('sub').textContent='Einkaufsliste nach Abteilungen';else if(v==='heute'){$('sub').textContent='Wasser, Supplements & Hautpflege';renderHeute()}else if(v==='gewicht'){$('sub').textContent='Nüchterngewicht & Verlauf';renderGewicht()}else renderMeal();
  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
