@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Russisch 5000</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#c4122f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap">
+<style>
+/* VOICE: ruhig, konzentriert, ein Lernwerkzeug ohne Ablenkung
+   IDEA: Karteikarte aus einem russischen Schulheft – Wort groß in Serifenschrift, Rückseite mit Randlinie
+   PICTURE: die Karte selbst, oben, groß
+   COLOUR and TYPE: weiß/tinte, Akzent Kremlrot, Unterstützung Tiefblau; PT Serif/PT Sans (für Kyrillisch gezeichnet)
+   LAYOUT: Kopfleiste mit Reitern, darunter eine Spalte bis 720px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f7,#101319);--card:light-dark(#fff,#191d26);--ink:light-dark(#161a22,#e9ecf2);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e1e4ea,#2a303c);
+--red:light-dark(#c4122f,#ff5a6e);--blue:light-dark(#1f3f9a,#7d9cff);--green:light-dark(#11804a,#4fd18b);--amber:light-dark(#a35a00,#f2b54a);
+--m:light-dark(#0369a1,#38bdf8);--f:light-dark(#be185d,#f472b6);--n:light-dark(#15803d,#4ade80);--pl:light-dark(#0f766e,#2dd4bf);--verb:light-dark(#b45309,#fbbf24);--adj:light-dark(#7e22ce,#c084fc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ru{font-family:"PT Serif",Georgia,serif}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.topin{max-width:760px;margin:auto;display:flex;align-items:center;gap:8px;padding:8px max(3vw,12px);flex-wrap:wrap}
+.brand{font:700 20px/1 "PT Serif",serif;margin-right:auto;display:flex;align-items:baseline;gap:8px}
+.brand b{color:var(--red)}
+.brand small{font:400 13px "PT Sans";color:var(--mute)}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{border:0;background:none;padding:10px 12px;border-radius:8px;color:var(--mute);min-height:44px;white-space:nowrap}
+nav button[aria-current=true]{color:var(--ink);background:var(--bg);font-weight:700}
+main{max-width:760px;margin:auto;padding:16px max(3vw,12px) 60px}
+.load{padding:60px 0;text-align:center;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:12px auto;max-width:320px}
+.bar i{display:block;height:100%;background:var(--red);width:0}
+</style>
+<header class="top"><div class="topin">
+  <div class="brand"><b>Русский</b> 5000 <small id="sync"></small></div>
+  <nav id="nav">
+    <button data-v="learn" aria-current="true">Lernen</button>
+    <button data-v="list">Wörter</button>
+    <button data-v="stats">Statistik</button>
+    <button data-v="set">Einstellungen</button>
+  </nav>
+</div></header>
+
+<main>
+<div id="loading" class="load"><div>Wörter werden geladen …</div><div class="bar"><i id="lbar"></i></div><div id="lmsg"></div></div>
+
+<style>
+.deck{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);text-align:center}
+.deck h1{font:700 clamp(28px,5vw,40px)/1.1 "PT Serif",serif;margin:0 0 6px;text-wrap:balance}
+.deck p{margin:0;color:var(--mute)}
+.counts{display:flex;justify-content:center;gap:clamp(16px,5vw,48px);margin:24px 0}
+.counts div{display:grid;gap:2px}
+.counts b{font:700 clamp(30px,7vw,44px)/1 "PT Sans";font-variant-numeric:tabular-nums}
+.counts span{font-size:14px;color:var(--mute)}
+.cN{color:var(--blue)}.cL{color:var(--red)}.cR{color:var(--green)}
+.big{border:0;background:var(--red);color:#fff;font-weight:700;font-size:18px;padding:14px 40px;border-radius:12px;min-height:52px}
+.big:disabled{opacity:.45;cursor:default}
+.prog{margin-top:28px;text-align:left}
+.prog .row{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px}
+.stack3{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}
+.stack3 i{display:block;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.hint{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+<section id="v-learn" class="hide">
+  <div id="home" class="deck">
+    <h1>Die 5.000 häufigsten Wörter</h1>
+    <p id="homeSub">Heute fällig</p>
+    <div class="counts">
+      <div><b id="hN" class="cN">0</b><span>Neu</span></div>
+      <div><b id="hL" class="cL">0</b><span>Lernen</span></div>
+      <div><b id="hR" class="cR">0</b><span>Wiederholen</span></div>
+    </div>
+    <button id="start" class="big">Lernen starten</button>
+    <div class="prog">
+      <div class="row"><span>Fortschritt über alle 5.000 Wörter</span><span id="pTxt"></span></div>
+      <div class="stack3"><i id="pM" style="background:var(--green)"></i><i id="pY" style="background:var(--amber)"></i></div>
+      <div class="legend"><span><i style="background:var(--green)"></i>Gefestigt (Intervall ≥ 21 Tage)</span><span><i style="background:var(--amber)"></i>Im Lernen</span><span><i style="background:var(--line)"></i>Noch nicht gesehen</span></div>
+    </div>
+    <div class="hint">Tasten: Leertaste aufdecken · 1–4 bewerten · W Wort anhören · S Satz anhören · Z Rückgängig</div>
+  </div>
+
+<style>
+.sess{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.sess .c{display:flex;gap:12px;font-weight:700;margin-left:auto}
+.sess .c span.cur{text-decoration:underline;text-underline-offset:4px}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.04),0 8px 24px -12px rgb(0 0 0/.12)}
+.front{padding:clamp(28px,6vw,56px) 20px clamp(20px,4vw,32px);text-align:center;position:relative}
+.dirTag{position:absolute;top:12px;left:16px;font-size:12px;color:var(--mute)}
+.rankTag{position:absolute;top:12px;right:16px;font-size:12px;color:var(--mute)}
+.word{font:700 clamp(38px,9vw,60px)/1.15 "PT Serif",serif;overflow-wrap:anywhere;margin:0}
+.meaning{font:700 clamp(28px,6vw,40px)/1.2 "PT Sans";margin:0;text-wrap:balance}
+.also{color:var(--mute);margin-top:6px}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:999px;min-width:44px;min-height:44px;padding:0 14px;color:var(--blue)}
+.play svg{width:18px;height:18px;fill:currentColor}
+.play.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.wline{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.tm{color:var(--m)}.tf{color:var(--f)}.tn{color:var(--n)}.tp{color:var(--pl)}.tv{color:var(--verb)}.ta{color:var(--adj)}.tx{color:var(--mute)}
+.typeIn{margin-top:20px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.typeIn input{font:20px "PT Serif",serif;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(320px,100%)}
+.typeRes{margin-top:12px;font-size:18px}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.back{border-top:1px dashed var(--line);padding:20px clamp(16px,4vw,32px) 24px;border-left:4px solid var(--red)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin:0 0 16px}
+.meta dt{color:var(--mute)}.meta dd{margin:0}
+.ex{background:var(--bg);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.ex .t{flex:1}
+.ex .r{font:19px/1.4 "PT Serif",serif}
+.ex .d{color:var(--mute);margin-top:4px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.sense{margin:10px 0}
+.sense .h{font-weight:700}
+.sense .i{color:var(--mute);font-size:14px}
+.sense ul{margin:4px 0 0;padding-left:18px}
+.sense li{margin:3px 0}
+.sense li .r{font-family:"PT Serif",serif}
+.sense li .d{color:var(--mute)}
+.note{white-space:pre-line;font-size:15px}
+.forms{overflow-x:auto;margin:8px 0}
+.forms table{border-collapse:collapse;font-size:14px;width:100%}
+.forms caption{text-align:left;font-weight:700;padding:6px 0}
+.forms th,.forms td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.forms th{background:var(--bg);font-weight:400;color:var(--mute);white-space:nowrap}
+.forms td{font-family:"PT Serif",serif}
+.links a{color:var(--blue);margin-right:14px}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.rate button{border:0;border-radius:12px;padding:10px 4px;min-height:58px;color:#fff;font-weight:700;display:grid;gap:2px}
+.rate button small{font-weight:400;font-size:12px;opacity:.9}
+.r1{background:#c4122f}.r2{background:#8a5a12}.r3{background:#11804a}.r4{background:#1f3f9a}
+.reveal{width:100%;margin-top:14px;border:0;border-radius:12px;min-height:58px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px}
+.done{text-align:center;padding:48px 20px}
+.done h2{font:700 30px/1.1 "PT Serif",serif;margin:0 0 8px}
+</style>
+  <div id="study" class="hide">
+    <div class="sess">
+      <button id="quit" class="ghost">← Übersicht</button>
+      <button id="undo" class="ghost" title="Letzte Bewertung rückgängig (Z)">↶ Rückgängig</button>
+      <div class="c"><span id="sN" class="cN">0</span><span id="sL" class="cL">0</span><span id="sR" class="cR">0</span></div>
+    </div>
+    <div id="cardBox"></div>
+    <div id="actions"></div>
+  </div>
+</section>
+
+<style>
+.search{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.search input{flex:1 1 220px;font:16px "PT Sans";padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.search select{font:16px "PT Sans";padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer}
+.li:first-child{border-top:0}
+.li:hover{background:var(--bg)}
+.li .k{color:var(--mute);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.li .w{font:700 19px "PT Serif",serif}
+.li .g{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.s0{color:var(--mute);border:1px solid var(--line)}.s1{color:var(--amber);border:1px solid currentColor}.s2{color:var(--green);border:1px solid currentColor}
+.more{display:block;margin:14px auto}
+.count{color:var(--mute);font-size:14px;margin:0 0 8px}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px max(3vw,12px) 30px}
+.sheet .x{display:flex;justify-content:flex-end;margin-bottom:8px}
+</style>
+<section id="v-list" class="hide">
+  <div class="search">
+    <input id="q" type="search" placeholder="Suchen: русское слово oder deutsche Bedeutung" autocomplete="off">
+    <select id="qf"><option value="all">Alle</option><option value="0">Neu</option><option value="1">Im Lernen</option><option value="2">Gefestigt</option></select>
+  </div>
+  <p id="qc" class="count"></p>
+  <div id="lst" class="list"></div>
+  <button id="more" class="ghost more">Weitere 100 anzeigen</button>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.panel h2{font:700 22px/1.2 "PT Serif",serif;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.kpis div{display:grid}.kpis b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.kpis span{color:var(--mute);font-size:14px}
+.fc{display:grid;gap:6px}
+.fc .r{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.fc .r i{display:block;height:14px;background:var(--green);border-radius:3px;min-width:2px}
+.fc .r span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.setrow:first-of-type{border-top:0}
+.setrow label{flex:1 1 220px}
+.setrow small{display:block;color:var(--mute)}
+.setrow input[type=number]{width:90px;font:16px "PT Sans";padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.setrow input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+.setrow select{font:16px "PT Sans";padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.danger{border:1px solid var(--red);color:var(--red);background:none;border-radius:10px;padding:10px 16px;min-height:44px}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:30;display:grid;place-items:center;padding:16px}
+.dlg>div{background:var(--card);border-radius:16px;padding:22px;max-width:420px}
+.dlg .b{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.src{font-size:13px;color:var(--mute)}
+</style>
+<section id="v-stats" class="hide">
+  <div class="panel"><h2>Überblick</h2><div class="kpis" id="kpis"></div></div>
+  <div class="panel"><h2>Fällige Wiederholungen – nächste 14 Tage</h2><div class="fc" id="fc"></div></div>
+</section>
+
+<section id="v-set" class="hide">
+  <div class="panel"><h2>Lernen</h2>
+    <div class="setrow"><label for="sNew">Neue Wörter pro Tag<small>Jedes neue Wort wird in allen gewählten Richtungen eingeführt (an verschiedenen Tagen).</small></label><input id="sNew" type="number" min="0" max="500"></div>
+    <div class="setrow"><label for="sRev">Max. Wiederholungen pro Tag</label><input id="sRev" type="number" min="0" max="9999"></div>
+    <div class="setrow"><label for="d0">Russisch → Deutsch<small>Wort sehen und hören, Bedeutung erinnern</small></label><input id="d0" type="checkbox"></div>
+    <div class="setrow"><label for="d1">Deutsch → Russisch<small>Bedeutung sehen, russisches Wort erinnern</small></label><input id="d1" type="checkbox"></div>
+    <div class="setrow"><label for="d2">Deutsch → Russisch (eintippen)<small>Wort mit kyrillischer Tastatur schreiben; Betonung und ё/е werden ignoriert</small></label><input id="d2" type="checkbox"></div>
+  </div>
+  <div class="panel"><h2>Aussprache</h2>
+    <div class="setrow"><label for="aW">Wort automatisch abspielen<small>Bei Russisch → Deutsch sofort, sonst beim Aufdecken</small></label><input id="aW" type="checkbox"></div>
+    <div class="setrow"><label for="aS">Beispielsatz automatisch abspielen<small>Nach dem Wort, beim Aufdecken</small></label><input id="aS" type="checkbox"></div>
+    <div class="setrow"><label for="aR">Abspielgeschwindigkeit</label><select id="aR"><option value="0.75">0,75×</option><option value="0.9">0,9×</option><option value="1">1×</option></select></div>
+  </div>
+  <div class="panel"><h2>Daten</h2>
+    <p class="src" id="syncInfo"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px"><button id="exp" class="ghost">Sicherung herunterladen</button><label class="ghost" style="cursor:pointer;display:inline-flex;align-items:center">Sicherung einspielen<input id="imp" type="file" accept="application/json,.json" hidden></label></div><p id="impMsg" class="src"></p>
+    <button id="reset" class="danger">Gesamten Lernfortschritt zurücksetzen</button>
+    <p class="src">Wörter, Bedeutungen, Beispielsätze und Audio stammen aus deinem Anki-Deck „Russisch: Die 5.000 am häufigsten verwendeten Wörter“. Wiederholungsplanung nach dem SM-2-Verfahren wie in Anki.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN=60e3, DAY=864e5;
+const PLAY='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const norm=s=>String(s||'').normalize('NFD').replace(/́/g,'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N} -]/gu,'').replace(/\s+/g,' ').trim();
+// day boundary at 04:00 local, like Anki
+const dayNo=t=>{const d=new Date(t-4*36e5);return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/DAY)};
+const dayStart=n=>{const d=new Date(n*DAY);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),4).getTime()};
+const today=()=>dayNo(Date.now());
+
+/* ---------- state ---------- */
+let W=[];           // words
+const byRank=new Map();
+let S={};           // srs: key=rank*3+dir -> {t,d,i,e,r,l,s,u}
+let CFG={newPerDay:20,maxRev:200,dirs:[true,true,false],autoW:true,autoS:false,rate:1,u:0};
+let DAYS={};        // dayNo -> {n:newIntroduced, r:reviews, b:[buried ranks]}
+const LS='ru5000v1';
+const dirty=new Set();
+const chunkOf=k=>'c'+Math.floor(Math.floor(k/3)/500);
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){S=o.S||{};Object.assign(CFG,o.CFG||{});DAYS=o.DAYS||{}}}catch(e){}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({S,CFG,DAYS}))}catch(e){}}
+
+/* ---------- db sync ---------- */
+let db=null,uid=null,syncState='lokal';
+const setSync=t=>{syncState=t;$('#sync').textContent=t;$('#syncInfo').textContent='Speicherung: '+(uid?'mit deinem Claude-Konto synchronisiert – dein Fortschritt ist auf allen Geräten derselbe.':'nur in diesem Browser. Lade ab und zu eine Sicherung herunter – damit überträgst du deinen Stand auch aufs Handy oder einen anderen Browser.')};
+const inflight=new Map();let timer=null;
+function markDirty(k){dirty.add(k);clearTimeout(timer);timer=setTimeout(flush,2500)}
+async function flush(){
+  saveLocal();
+  if(!db||!uid){dirty.clear();return}
+  const ids=[...dirty];dirty.clear();
+  for(const id of ids){
+    if(inflight.get(id)){dirty.add(id);continue}
+    inflight.set(id,true);setSync('speichert …');
+    let body;
+    if(id==='meta'){const keep={};const t=today();for(const d in DAYS)if(+d>t-60)keep[d]=DAYS[d];body={CFG,DAYS:keep}}
+    else{const c=+id.slice(1),o={};for(const k in S){if(Math.floor(Math.floor(k/3)/500)===c)o[k]=S[k]}body={S:o}}
+    try{await db.collection('data/users/'+uid).doc(id).set(body);setSync('synchronisiert')}
+    catch(e){if(e&&e.code==='unavailable'){dirty.add(id);setTimeout(flush,4000)}setSync('offline gespeichert')}
+    inflight.set(id,false);
+  }
+  if(dirty.size){clearTimeout(timer);timer=setTimeout(flush,1500)}
+}
+async function connect(){
+  try{
+    if(!window.claude||!claude.use)return;
+    const user=await claude.use('user');db=await claude.use('db');
+    if(!db||!user){db=null;return}
+    uid=await user.id();if(!uid){db=null;return}
+    setSync('verbinde …');
+    const to=setTimeout(()=>setSync('offline – lokal gespeichert'),10000);
+    const snap=await db.collection('data/users/'+uid).get();clearTimeout(to);
+    let changed=false;
+    for(const d of snap.docs){
+      const b=d.data()||{};
+      if(d.id==='meta'){
+        if(b.CFG&&(b.CFG.u||0)>(CFG.u||0)){Object.assign(CFG,b.CFG);changed=true}
+        for(const k in (b.DAYS||{})){const a=DAYS[k],r=b.DAYS[k];if(!a){DAYS[k]=r;changed=true}else{a.n=Math.max(a.n||0,r.n||0);a.r=Math.max(a.r||0,r.r||0);a.b=[...new Set([...(a.b||[]),...(r.b||[])])]}}
+      }else if(b.S){for(const k in b.S){const r=b.S[k],a=S[k];if(!a||(r.u||0)>(a.u||0)){S[k]=r;changed=true}}}
+    }
+    // push local-only newer data back
+    const remote={};for(const d of snap.docs)remote[d.id]=d.data()||{};
+    for(const k in S){const c=chunkOf(k),r=remote[c]&&remote[c].S&&remote[c].S[k];if(!r||(r.u||0)<(S[k].u||0))dirty.add(c)}
+    if(!remote.meta)dirty.add('meta');
+    if(dirty.size){clearTimeout(timer);timer=setTimeout(flush,500)}
+    setSync('synchronisiert');saveLocal();
+    if(changed){refreshAll()}
+  }catch(e){db=null;setSync('lokal gespeichert')}
+}
+
+/* ---------- audio ---------- */
+const PACK=100;const packs=new Map();const packP=new Map();
+let idb=null;
+try{const r=indexedDB.open('ru5000audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{idb=r.result};r.onerror=()=>{}}catch(e){}
+const idbGet=k=>new Promise(res=>{if(!idb)return res(null);try{const q=idb.transaction('p').objectStore('p').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
+const idbPut=(k,v)=>{try{idb&&idb.transaction('p','readwrite').objectStore('p').put(v,k)}catch(e){}};
+function loadPack(p){
+  if(packs.has(p))return Promise.resolve(packs.get(p));
+  if(packP.has(p))return packP.get(p);
+  const name='p'+String(p).padStart(2,'0');
+  const pr=(async()=>{
+    let buf=await idbGet(name);
+    if(!buf){const r=await fetch('audio/'+name+'.mp3');if(!r.ok)throw new Error('audio');buf=await r.arrayBuffer();idbPut(name,buf)}
+    packs.set(p,buf);return buf;
+  })();
+  packP.set(p,pr);pr.catch(()=>packP.delete(p));return pr;
+}
+const urlCache=new Map();
+function clipUrl(w,which){
+  const a=w[13][which];if(!a)return null;
+  const key=w[0]+':'+which;if(urlCache.has(key))return urlCache.get(key);
+  const buf=packs.get(Math.floor((w[0]-1)/PACK));if(!buf)return null;
+  const u=URL.createObjectURL(new Blob([buf.slice(a[0],a[0]+a[1])],{type:'audio/mpeg'}));
+  if(urlCache.size>400){const [k,v]=urlCache.entries().next().value;URL.revokeObjectURL(v);urlCache.delete(k)}
+  urlCache.set(key,u);return u;
+}
+const au=new Audio();au.preload='auto';
+let playQueue=[];let playingBtn=null;
+au.addEventListener('ended',()=>{playingBtn&&playingBtn.classList.remove('on');playingBtn=null;const n=playQueue.shift();if(n)n()});
+function unlock(){try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})}catch(e){}}
+async function play(w,which,btn,chain){
+  playQueue=chain?playQueue:[];
+  const p=Math.floor((w[0]-1)/PACK);
+  let u=clipUrl(w,which);
+  if(!u){try{await loadPack(p)}catch(e){return}u=clipUrl(w,which)}
+  if(!u)return;
+  playingBtn&&playingBtn.classList.remove('on');
+  playingBtn=btn||null;btn&&btn.classList.add('on');
+  au.src=u;au.playbackRate=+CFG.rate||1;au.play().catch(()=>{btn&&btn.classList.remove('on')});
+}
+function playSeq(w,list){ // list of which
+  const [first,...rest]=list;
+  playQueue=rest.map(x=>()=>play(w,x,document.querySelector('[data-a="'+x+'"]'),true));
+  play(w,first,document.querySelector('[data-a="'+first+'"]'),true);
+}
+
+/* ---------- parsing ---------- */
+function senses(raw){
+  return String(raw||'').split('||').map(s=>s.trim()).filter(Boolean).map(sec=>{
+    const [m,...rest]=sec.split('|').map(s=>s.trim()).filter(Boolean);
+    const o={m:m||'',i:'',ex:[]};
+    rest.forEach(c=>{if(c.startsWith('i='))o.i=c.slice(2);else{const [r,d]=c.split('::');if(r)o.ex.push([r.trim(),(d||'').trim()])}});
+    return o;
+  });
+}
+function firstPart(m){let d=0;for(let i=0;i<m.length;i++){const c=m[i];if(c==='(')d++;else if(c===')')d--;else if(c===','&&d===0)return m.slice(0,i).trim()}return m}
+const TYPE={Substantiv:'Substantiv',Verb:'Verb',Adjektiv:'Adjektiv',Adverb:'Adverb'};
+function typeChips(props){
+  return String(props||'').split('||').map(s=>s.trim()).filter(Boolean).map(e=>{
+    const [t,...p]=e.split('|');const pp=p.join(' ');
+    let cls='tx',lab=t;
+    if(t==='Substantiv'){
+      const g=[];if(/Maskulinum/.test(pp))g.push(['m','tm']);if(/Femininum/.test(pp))g.push(['f','tf']);if(/Neutrum/.test(pp))g.push(['n','tn']);
+      if(/nur Plural/.test(pp))g.push(['Pl.','tp']);
+      return `<span class="chip ${g[0]?g[0][1]:'tx'}">Substantiv${g.length?' · '+g.map(x=>x[0]).join('/'):''}</span>`;
+    }
+    if(t==='Verb')cls='tv';else if(t==='Adjektiv'||t==='Partizip')cls='ta';
+    return `<span class="chip ${cls}">${esc(lab)}</span>`;
+  }).join('');
+}
+function propLines(props){
+  return String(props||'').split('||').map(s=>s.trim()).filter(Boolean).map(e=>{const [t,...p]=e.split('|');return p.length?esc(t)+': '+esc(p.join('; ')):''}).filter(Boolean).join('<br>');
+}
+const CASES=[['nom','Nominativ'],['gen','Genitiv'],['dat','Dativ'],['acc','Akkusativ'],['inst','Instrumental'],['prep','Präpositiv']];
+function formsHtml(raw){
+  const v=x=>x?esc(x).replace(/\s*\/\s*/g,'<br>'):'—';
+  return String(raw||'').split('||').map(s=>s.trim()).filter(Boolean).map(e=>{
+    const o={};e.split('|').forEach(p=>{const i=p.indexOf('=');if(i>0)o[p.slice(0,i)]=p.slice(i+1)});
+    if(o.type==='noun'){
+      return `<div class="forms"><table><caption>Deklination</caption><tr><th></th><th>Singular</th><th>Plural</th></tr>${CASES.map(([c,l])=>`<tr><th>${l}</th><td>${v(o['sg_'+c])}</td><td>${v(o['pl_'+c])}</td></tr>`).join('')}</table></div>`;
+    }
+    if(o.type==='adj'){
+      const cols=[['m','Mask.'],['f','Fem.'],['n','Neutr.'],['pl','Plural']];
+      let h=`<div class="forms"><table><caption>Deklination</caption><tr><th></th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${CASES.map(([c,l])=>`<tr><th>${l}</th>${cols.map(k=>`<td>${v(o[k[0]+'_'+c])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+      const sh=['short_m','short_f','short_n','short_pl'].filter(k=>o[k]);
+      if(sh.length)h+=`<div class="forms"><table><caption>Kurzform</caption><tr><th>Mask.</th><th>Fem.</th><th>Neutr.</th><th>Plural</th></tr><tr>${['m','f','n','pl'].map(k=>`<td>${v(o['short_'+k])}</td>`).join('')}</tr></table></div>`;
+      if(o.comparative)h+=`<p>Komparativ: <span class="ru">${v(o.comparative)}</span></p>`;if(o.superlative)h+=`<p>Superlativ: <span class="ru">${v(o.superlative)}</span></p>`;
+      return h;
+    }
+    if(o.type==='verb'){
+      const P=[['sg1','я'],['sg2','ты'],['sg3','он/она'],['pl1','мы'],['pl2','вы'],['pl3','они']];
+      const pf=/perf/.test(o.aspect||'')&&!/imperf/.test(o.aspect||'');
+      let h=`<div class="forms"><table><caption>${esc(o.base||'')} – ${esc(o.aspect||'')}</caption><tr><th></th><th>${pf?'Futur':'Präsens'}</th></tr>${P.map(([k,l])=>`<tr><th>${l}</th><td>${v(o['presfut_'+k])}</td></tr>`).join('')}</table></div>`;
+      h+=`<div class="forms"><table><tr><th>Präteritum</th><td>${['past_m','past_f','past_n','past_pl'].map(k=>v(o[k])).join(' · ')}</td></tr><tr><th>Imperativ</th><td>${v(o.imperative_sg)} · ${v(o.imperative_pl)}</td></tr>`;
+      const extra=[['participle_active_present','Partizip Akt. Präs.'],['participle_active_past','Partizip Akt. Prät.'],['participle_passive_present','Partizip Pass. Präs.'],['participle_passive_past','Partizip Pass. Prät.'],['gerund_present','Adverbialpartizip Präs.'],['gerund_past','Adverbialpartizip Prät.']];
+      extra.forEach(([k,l])=>{if(o[k])h+=`<tr><th>${l}</th><td>${v(o[k])}</td></tr>`});
+      return h+'</table></div>';
+    }
+    const rest=Object.entries(o).filter(([k])=>k!=='type'&&k!=='base');
+    return rest.length?`<div class="forms"><table>${rest.map(([k,x])=>`<tr><th>${esc(k)}</th><td>${v(x)}</td></tr>`).join('')}</table></div>`:'';
+  }).join('');
+}
+
+/* ---------- card rendering ---------- */
+function wordLine(w,big=true){
+  return `<div class="wline"><p class="${big?'word':'word'}" lang="ru">${esc(w[1])}</p>${w[13][0]?`<button class="play" data-a="0" aria-label="Wort anhören">${PLAY}</button>`:''}</div>`;
+}
+function meaningBlock(w){
+  const se=senses(w[3]);const main=se[0]?firstPart(se[0].m):'';const also=se.slice(1).map(s=>firstPart(s.m)).join(', ');
+  const all=se[0]&&se[0].m!==main?se[0].m:'';
+  return `<p class="meaning">${esc(main)}</p>${all?`<div class="also">${esc(all)}</div>`:''}${also?`<div class="also">Auch: ${esc(also)}</div>`:''}`;
+}
+function backHtml(w){
+  const se=senses(w[3]);
+  const meta=[];
+  if(w[5])meta.push(['Aspekt',esc(w[5])]);
+  if(w[6])meta.push(['Aspektpartner',`<span class="ru">${esc(w[6])}</span>`]);
+  if(w[7])meta.push(['Info',esc(w[7])]);
+  const pl=propLines(w[4]);if(pl)meta.push(['Eigenschaften',pl]);
+  let h=`<dl class="meta">${meta.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  if(w[8])h+=`<div class="ex"><div class="t"><div class="r" lang="ru">${esc(w[8])}</div><div class="d">${esc(w[9])}</div></div>${w[13][1]?`<button class="play" data-a="1" aria-label="Beispielsatz anhören">${PLAY}</button>`:''}</div>`;
+  h+=`<details><summary>Alle Bedeutungen &amp; Beispiele</summary>${se.map((s,i)=>`<div class="sense"><div class="h">${i+1}. ${esc(s.m)}</div>${s.i?`<div class="i">${esc(s.i)}</div>`:''}${s.ex.length?`<ul>${s.ex.map(([r,d])=>`<li><span class="r" lang="ru">${esc(r)}</span> <span class="d">– ${esc(d)}</span></li>`).join('')}</ul>`:''}</div>`).join('')}</details>`;
+  if(w[10])h+=`<details><summary>Hinweise zur Verwendung</summary><div class="note">${esc(w[10])}</div></details>`;
+  if(w[12])h+=`<details><summary>Wortformen</summary>${formsHtml(w[12])}</details>`;
+  if(w[11])h+=`<details><summary>Verwandte Wörter</summary><p class="ru">${esc(w[11])}</p></details>`;
+  const enc=encodeURIComponent(w[2]);
+  h+=`<details><summary>Nachschlagen</summary><p class="links"><a href="https://de.openrussian.org/ru/${enc}" target="_blank" rel="noopener">OpenRussian</a><a href="https://ru.wiktionary.org/wiki/${enc}" target="_blank" rel="noopener">Wiktionary</a></p></details>`;
+  return h;
+}
+const DIRN=['Russisch → Deutsch','Deutsch → Russisch','Deutsch → Russisch · tippen'];
+function cardHtml(w,dir,shown,typed){
+  let f=`<div class="front"><span class="dirTag">${DIRN[dir]}</span><span class="rankTag">Rang ${w[0]}</span>`;
+  if(dir===0){f+=wordLine(w)+`<div class="chips">${typeChips(w[4])}</div>`;if(shown)f+=`<div style="margin-top:18px">${meaningBlock(w)}</div>`}
+  else{
+    f+=meaningBlock(w)+`<div class="chips">${typeChips(w[4])}${w[5]?`<span class="chip tx">${esc(w[5])}</span>`:''}</div>`;
+    if(dir===2&&!shown)f+=`<div class="typeIn"><input id="tIn" lang="ru" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="по-русски …"></div>`;
+    if(shown){
+      if(dir===2){const ok=norm(typed)===norm(w[2]);f+=`<div class="typeRes">${typed?`Deine Antwort: <span class="ru ${ok?'ok':'bad'}">${esc(typed)}</span> ${ok?'✓':'✗'}`:'<span class="bad">Keine Antwort</span>'}</div>`}
+      f+=`<div style="margin-top:16px">${wordLine(w)}</div>`;
+    }
+  }
+  f+='</div>';
+  if(shown)f+=`<div class="back">${backHtml(w)}</div>`;
+  return `<article class="card">${f}</article>`;
+}
+
+/* ---------- scheduler (Anki SM-2) ---------- */
+const STEPS=[1,10],RSTEPS=[10];
+function newCard(){return{t:0,d:0,i:0,e:2500,r:0,l:0,s:0,u:0}}
+const fuzz=i=>i<3?i:Math.round(i*(0.95+Math.random()*0.1));
+function revDue(ivl,now){return dayStart(dayNo(now)+ivl)}
+function schedule(c0,ease,now){
+  const c={...c0};c.r++;c.u=now;
+  if(c.t===0||c.t===1){
+    if(c.t===0){c.t=1;c.s=0}
+    if(ease===1){c.s=0;c.d=now+STEPS[0]*MIN}
+    else if(ease===2){c.d=now+(c.s===0&&STEPS.length>1?(STEPS[0]+STEPS[1])/2:STEPS[c.s])*MIN}
+    else if(ease===3){if(c.s+1<STEPS.length){c.s++;c.d=now+STEPS[c.s]*MIN}else{c.t=2;c.i=1;c.d=revDue(1,now)}}
+    else{c.t=2;c.i=4;c.d=revDue(4,now)}
+    return c;
+  }
+  if(c.t===3){
+    if(ease===1){c.s=0;c.d=now+RSTEPS[0]*MIN}
+    else if(ease===2){c.d=now+RSTEPS[c.s]*1.5*MIN}
+    else if(ease===3){if(c.s+1<RSTEPS.length){c.s++;c.d=now+RSTEPS[c.s]*MIN}else{c.t=2;c.d=revDue(c.i,now)}}
+    else{c.t=2;c.i=c.i+1;c.d=revDue(c.i,now)}
+    return c;
+  }
+  // review
+  const late=Math.max(0,dayNo(now)-dayNo(c.d));
+  if(ease===1){c.l++;c.e=Math.max(1300,c.e-200);c.t=3;c.s=0;c.i=1;c.d=now+RSTEPS[0]*MIN;return c}
+  const f=c.e/1000;
+  const hard=Math.max(c.i+1,Math.round(c.i*1.2));
+  const good=Math.max(hard+1,Math.round((c.i+late/2)*f));
+  const easy=Math.max(good+1,Math.round((c.i+late)*f*1.3));
+  if(ease===2){c.e=Math.max(1300,c.e-150);c.i=fuzz(hard)}
+  else if(ease===3){c.i=fuzz(good)}
+  else{c.e+=150;c.i=fuzz(easy)}
+  c.i=Math.min(c.i,36500);c.d=revDue(c.i,now);return c;
+}
+function ivlLabel(c,now){
+  const ms=c.d-now;
+  if(c.t===1||c.t===3){const m=Math.max(1,Math.round(ms/MIN));return m<60?m+' Min':Math.round(m/60)+' Std'}
+  const d=c.i;return d<31?d+' T':d<365?(d/30).toFixed(1).replace('.',',')+' Mon':(d/365).toFixed(1).replace('.',',')+' J';
+}
+
+/* ---------- queue ---------- */
+const dirsOn=()=>[0,1,2].filter(d=>CFG.dirs[d]);
+const dayRec=()=>{const t=today();return DAYS[t]||(DAYS[t]={n:0,r:0,b:[]})};
+function counts(now=Date.now()){
+  const dr=dayRec(),buried=new Set(dr.b),on=dirsOn();
+  let L=0,R=0;
+  for(const k in S){const c=S[k],d=k%3;if(!on.includes(d))continue;
+    if((c.t===1||c.t===3)&&c.d<=now+20*MIN)L++;
+    else if(c.t===2&&c.d<=now&&!buried.has(Math.floor(k/3)))R++;}
+  R=Math.min(R,Math.max(0,CFG.maxRev-dr.r));
+  let N=Math.max(0,CFG.newPerDay-dr.n);
+  if(N){let avail=0;for(const w of W){for(const d of on){if(!S[w[0]*3+d]&&!buried.has(w[0])){avail++;break}}if(avail>=N)break}N=Math.min(N,avail)}
+  return{N,L,R};
+}
+let cur=null,lastKind='';
+function nextCard(){
+  const now=Date.now(),dr=dayRec(),buried=new Set(dr.b),on=dirsOn();
+  let learn=null,rev=[];
+  for(const k in S){const c=S[k],d=k%3;if(!on.includes(d))continue;
+    if((c.t===1||c.t===3)&&c.d<=now){if(!learn||c.d<learn.c.d)learn={k:+k,c}}
+    else if(c.t===2&&c.d<=now&&!buried.has(Math.floor(k/3)))rev.push(+k)}
+  if(learn)return learn.k;
+  const revLeft=Math.max(0,CFG.maxRev-dr.r);
+  let nw=null;
+  if(dr.n<CFG.newPerDay){outer:for(const w of W){if(buried.has(w[0]))continue;for(const d of on){if(!S[w[0]*3+d]){nw=w[0]*3+d;break outer}}}}
+  const r=revLeft&&rev.length?rev[Math.floor(Math.random()*rev.length)]:null;
+  // mix: roughly one new card after every 3 reviews
+  if(r!=null&&nw!=null){reviewsSinceNew++;if(reviewsSinceNew>3){reviewsSinceNew=0;return nw}return r}
+  if(r!=null)return r;
+  if(nw!=null)return nw;
+  // learn ahead up to 20 min
+  let ahead=null;for(const k in S){const c=S[k];if(on.includes(k%3)&&(c.t===1||c.t===3)&&c.d<=now+20*MIN&&(!ahead||c.d<S[ahead].d))ahead=+k}
+  return ahead;
+}
+let reviewsSinceNew=0;
+
+/* ---------- study UI ---------- */
+let shown=false,typed='',undoStack=[];
+function showCounts(){
+  const c=counts();
+  $('#sN').textContent=c.N;$('#sL').textContent=c.L;$('#sR').textContent=c.R;
+  if(cur!=null){const st=S[cur];const t=!st?'N':(st.t===2?'R':'L');['N','L','R'].forEach(x=>$('#s'+x).classList.toggle('cur',x===t))}
+}
+function prefetch(){const ks=[];const on=dirsOn();for(const w of W){if(on.some(d=>!S[w[0]*3+d])){ks.push(w[0]);break}}
+  if(cur!=null)ks.push(Math.floor(cur/3));ks.forEach(r=>loadPack(Math.floor((r-1)/PACK)).catch(()=>{}))}
+function renderCard(){
+  const box=$('#cardBox'),act=$('#actions');
+  if(cur==null){
+    box.innerHTML=`<div class="card done"><h2>Geschafft für heute!</h2><p>Alle fälligen Karten sind erledigt. Morgen ab 4 Uhr gibt es neue.</p></div>`;
+    act.innerHTML='';showCounts();return;
+  }
+  const w=byRank.get(Math.floor(cur/3)),dir=cur%3;
+  box.innerHTML=cardHtml(w,dir,shown,typed);
+  if(!shown){act.innerHTML=`<button class="reveal" id="rev">Antwort zeigen</button>`}
+  else{
+    const c=S[cur]||newCard(),now=Date.now();
+    const L=['Nochmal','Schwer','Gut','Einfach'];
+    act.innerHTML=`<div class="rate">${[1,2,3,4].map(e=>`<button class="r${e}" data-e="${e}"><span>${L[e-1]}</span><small>${ivlLabel(schedule(c,e,now),now)}</small></button>`).join('')}</div>`;
+  }
+  showCounts();
+  const ti=$('#tIn');if(ti)ti.focus();
+}
+function startStudy(){
+  unlock();
+  $('#home').classList.add('hide');$('#study').classList.remove('hide');
+  cur=nextCard();shown=false;typed='';renderCard();prefetch();
+  autoFront();
+}
+function autoFront(){if(cur==null)return;const w=byRank.get(Math.floor(cur/3));if(cur%3===0&&CFG.autoW)play(w,0,document.querySelector('[data-a="0"]'))}
+function reveal(){
+  if(cur==null||shown)return;
+  const ti=$('#tIn');typed=ti?ti.value:'';shown=true;renderCard();
+  const w=byRank.get(Math.floor(cur/3)),dir=cur%3,seq=[];
+  if(CFG.autoW&&dir!==0)seq.push(0);
+  if(CFG.autoS&&w[8]&&w[13][1]){if(dir===0&&!seq.length&&!au.paused){playQueue=[()=>play(w,1,document.querySelector('[data-a="1"]'),true)]}else seq.push(1)}
+  if(seq.length)playSeq(w,seq);
+}
+function answer(e){
+  if(cur==null||!shown)return;
+  const now=Date.now(),old=S[cur],dr=dayRec(),wasNew=!old;
+  undoStack.push({k:cur,old:old?{...old}:null,dr:{n:dr.n,r:dr.r,b:[...dr.b]}});if(undoStack.length>30)undoStack.shift();
+  S[cur]=schedule(old||newCard(),e,now);
+  if(wasNew)dr.n++;else if(old.t===2)dr.r++;
+  const rank=Math.floor(cur/3);if(!dr.b.includes(rank))dr.b.push(rank);
+  markDirty(chunkOf(cur));markDirty('meta');
+  cur=nextCard();shown=false;typed='';renderCard();prefetch();autoFront();
+}
+function undo(){
+  const u=undoStack.pop();if(!u)return;
+  if(u.old)S[u.k]=u.old;else delete S[u.k];
+  const t=today();DAYS[t]=u.dr;
+  markDirty(chunkOf(u.k));markDirty('meta');
+  cur=u.k;shown=true;typed='';renderCard();
+}
+$('#start').addEventListener('click',startStudy);
+$('#quit').addEventListener('click',()=>{au.pause();$('#study').classList.add('hide');$('#home').classList.remove('hide');renderHome();flush()});
+$('#undo').addEventListener('click',undo);
+$('#actions').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='rev')reveal();else if(b.dataset.e)answer(+b.dataset.e)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  const host=b.closest('#cardBox')?cur!=null&&byRank.get(Math.floor(cur/3)):sheetWord;if(host)play(host,+b.dataset.a,b)});
+document.addEventListener('keydown',e=>{
+  if($('#study').classList.contains('hide')||$('.dlg')||$('.sheet'))return;
+  const inInput=e.target.tagName==='INPUT';
+  if(inInput&&e.key!=='Enter')return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!shown)reveal();else answer(3)}
+  else if(shown&&'1234'.includes(e.key))answer(+e.key);
+  else if(e.key==='w'||e.key==='W'){const w=cur!=null&&byRank.get(Math.floor(cur/3));w&&play(w,0,document.querySelector('[data-a="0"]'))}
+  else if(e.key==='s'||e.key==='S'){const w=cur!=null&&byRank.get(Math.floor(cur/3));w&&shown&&play(w,1,document.querySelector('[data-a="1"]'))}
+  else if(e.key==='z'||e.key==='Z')undo();
+});
+
+/* ---------- home ---------- */
+function wordStatus(r){const on=dirsOn();let best=0;for(const d of on){const c=S[r*3+d];if(!c)continue;if(c.t===2&&c.i>=21)best=Math.max(best,2);else best=Math.max(best,1)}
+  // a word counts as mastered only if every active direction is mastered
+  if(best===2&&on.some(d=>{const c=S[r*3+d];return !c||c.t!==2||c.i<21}))best=1;return best}
+function renderHome(){
+  const c=counts();$('#hN').textContent=c.N;$('#hL').textContent=c.L;$('#hR').textContent=c.R;
+  const total=c.N+c.L+c.R;$('#start').disabled=!dirsOn().length;
+  $('#homeSub').textContent=!dirsOn().length?'Wähle in den Einstellungen mindestens eine Lernrichtung.':total?'Heute fällig':'Für heute ist alles erledigt – du kannst trotzdem starten, falls Karten bald fällig werden.';
+  let m=0,y=0;for(const w of W){const s=wordStatus(w[0]);if(s===2)m++;else if(s===1)y++}
+  $('#pM').style.width=(m/W.length*100)+'%';$('#pY').style.width=(y/W.length*100)+'%';
+  $('#pTxt').textContent=`${m.toLocaleString('de-AT')} gefestigt · ${y.toLocaleString('de-AT')} im Lernen`;
+}
+
+/* ---------- list ---------- */
+let lim=100,sheetWord=null;
+const ST=['Neu','Im Lernen','Gefestigt'];
+function renderList(){
+  const q=norm($('#q').value),f=$('#qf').value;
+  const qd=$('#q').value.trim().toLowerCase();
+  const score=w=>{if(!q&&!qd)return 1;const n=norm(w[2]);if(String(w[0])===qd)return 6;if(q&&n===q)return 5;if(q&&n.startsWith(q))return 4;if(q&&n.includes(q))return 3;
+    const se=senses(w[3]);if(se.some(x=>x.m.toLowerCase().split(/[,;()]/).some(t=>t.trim()===qd)))return 2.5;if(se.some(x=>x.m.toLowerCase().includes(qd)))return 2;if(w[3].toLowerCase().includes(qd))return 1;return 0};
+  const res=[];for(const w of W){if(f!=='all'&&wordStatus(w[0])!==+f)continue;const sc=score(w);if(sc)res.push([sc,w])}
+  res.sort((x,y)=>y[0]-x[0]||x[1][0]-y[1][0]);for(let i=0;i<res.length;i++)res[i]=res[i][1];
+  $('#qc').textContent=res.length.toLocaleString('de-AT')+' Wörter';
+  $('#lst').innerHTML=res.slice(0,lim).map(w=>{const s=wordStatus(w[0]);const se=senses(w[3]);return `<div class="li" data-r="${w[0]}"><span class="k">${w[0]}</span><div><div class="w" lang="ru">${esc(w[1])}</div><div class="g">${esc(se[0]?firstPart(se[0].m):'')}</div></div><span class="st s${s}">${ST[s]}</span>${w[13][0]?`<button class="play" data-lp="${w[0]}" aria-label="Anhören">${PLAY}</button>`:'<span></span>'}</div>`}).join('');
+  $('#more').classList.toggle('hide',res.length<=lim);
+}
+let qt=null;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{lim=100;renderList()},150)});
+$('#qf').addEventListener('change',()=>{lim=100;renderList()});
+$('#more').addEventListener('click',()=>{lim+=100;renderList()});
+$('#lst').addEventListener('click',e=>{
+  const p=e.target.closest('[data-lp]');if(p){e.stopPropagation();unlock();play(byRank.get(+p.dataset.lp),0,p);return}
+  const li=e.target.closest('.li');if(li)openSheet(byRank.get(+li.dataset.r));
+});
+function openSheet(w){
+  sheetWord=w;const d=document.createElement('div');d.className='sheet';
+  d.innerHTML=`<div role="dialog" aria-modal="true"><div class="x"><button class="ghost" id="cls">Schließen</button></div><article class="card"><div class="front"><span class="rankTag">Rang ${w[0]}</span>${wordLine(w)}<div class="chips">${typeChips(w[4])}</div><div style="margin-top:14px">${meaningBlock(w)}</div></div><div class="back">${backHtml(w)}</div></article></div>`;
+  document.body.appendChild(d);
+  const close=()=>{d.remove();sheetWord=null;document.removeEventListener('keydown',kd)};
+  const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
+  d.addEventListener('click',e=>{if(e.target===d||e.target.id==='cls')close()});
+  loadPack(Math.floor((w[0]-1)/PACK)).catch(()=>{});
+}
+
+/* ---------- stats ---------- */
+function renderStats(){
+  let m=0,y=0,cards=0,lapses=0;for(const w of W){const s=wordStatus(w[0]);if(s===2)m++;else if(s===1)y++}
+  for(const k in S){cards++;lapses+=S[k].l||0}
+  const t=today(),dr=DAYS[t]||{n:0,r:0};
+  let streak=0;for(let d=t;;d--){const x=DAYS[d];if(x&&(x.n||x.r))streak++;else if(d!==t)break;if(d<t-3650)break}
+  const k=[[m,'Wörter gefestigt'],[y,'Wörter im Lernen'],[W.length-m-y,'Noch nicht gesehen'],[dr.n+dr.r,'Karten heute'],[streak,'Tage in Folge'],[cards,'Karten gesamt begonnen']];
+  $('#kpis').innerHTML=k.map(([a,b])=>`<div><b>${a.toLocaleString('de-AT')}</b><span>${b}</span></div>`).join('');
+  const fc=new Array(14).fill(0),on=dirsOn();
+  for(const kk in S){const c=S[kk];if(!on.includes(kk%3))continue;if(c.t===0)continue;const d=Math.max(0,dayNo(c.d)-t);if(d<14)fc[d]++}
+  const mx=Math.max(1,...fc);
+  const fmt=new Intl.DateTimeFormat('de-AT',{weekday:'short',day:'numeric',month:'numeric'});
+  $('#fc').innerHTML=fc.map((n,i)=>`<div class="r"><span>${i===0?'Heute':i===1?'Morgen':fmt.format(new Date(dayStart(t+i)))}</span><span><i style="width:${n/mx*100}%"></i></span><span>${n}</span></div>`).join('');
+}
+
+/* ---------- settings ---------- */
+function renderSet(){
+  $('#sNew').value=CFG.newPerDay;$('#sRev').value=CFG.maxRev;
+  [0,1,2].forEach(d=>$('#d'+d).checked=!!CFG.dirs[d]);
+  $('#aW').checked=!!CFG.autoW;$('#aS').checked=!!CFG.autoS;$('#aR').value=String(CFG.rate);
+  setSync(syncState);
+}
+function cfgChanged(){CFG.u=Date.now();markDirty('meta');saveLocal()}
+$('#sNew').addEventListener('change',e=>{CFG.newPerDay=Math.max(0,Math.min(500,+e.target.value||0));cfgChanged()});
+$('#sRev').addEventListener('change',e=>{CFG.maxRev=Math.max(0,+e.target.value||0);cfgChanged()});
+[0,1,2].forEach(d=>$('#d'+d).addEventListener('change',e=>{CFG.dirs[d]=e.target.checked;cfgChanged()}));
+$('#aW').addEventListener('change',e=>{CFG.autoW=e.target.checked;cfgChanged()});
+$('#aS').addEventListener('change',e=>{CFG.autoS=e.target.checked;cfgChanged()});
+$('#aR').addEventListener('change',e=>{CFG.rate=+e.target.value;cfgChanged()});
+$('#reset').addEventListener('click',()=>{
+  const d=document.createElement('div');d.className='dlg';
+  d.innerHTML=`<div role="dialog" aria-modal="true"><strong>Lernfortschritt wirklich löschen?</strong><p>Alle Wiederholungsdaten aller 5.000 Wörter werden auf allen Geräten gelöscht. Das lässt sich nicht rückgängig machen.</p><div class="b"><button class="ghost" id="no">Abbrechen</button><button class="danger" id="yes">Löschen</button></div></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click',async e=>{if(e.target.id==='no'||e.target===d)d.remove();if(e.target.id==='yes'){
+    const old=Object.keys(S).map(chunkOf);S={};DAYS={};undoStack=[];[...new Set(old)].forEach(c=>dirty.add(c));for(let i=0;i<11;i++)dirty.add('c'+i);dirty.add('meta');await flush();d.remove();refreshAll()}});
+});
+
+$('#exp').addEventListener('click',()=>{const t=new Date(),d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const blob=new Blob([JSON.stringify({app:'russisch5000',v:1,exportiert:t.toISOString(),S,CFG,DAYS})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='russisch-sicherung-'+d+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('#imp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='russisch5000'||!j.S)throw 0;
+  let n=0;for(const k in j.S){const a=S[k],b=j.S[k];if(!a||(b.u||0)>(a.u||0)){S[k]=b;n++}}
+  if(j.CFG&&(j.CFG.u||0)>(CFG.u||0))Object.assign(CFG,j.CFG);
+  for(const k in (j.DAYS||{})){const a=DAYS[k],b=j.DAYS[k];if(!a)DAYS[k]=b;else{a.n=Math.max(a.n||0,b.n||0);a.r=Math.max(a.r||0,b.r||0);a.b=[...new Set([...(a.b||[]),...(b.b||[])])]}}
+  saveLocal();renderSet();$('#impMsg').textContent=n+' Karten aus der Sicherung übernommen (jeweils der neuere Stand gewinnt).'}catch(_){$('#impMsg').textContent='Diese Datei ist keine gültige Sicherung.'}};r.readAsText(f);e.target.value=''});
+
+/* ---------- nav ---------- */
+function show(v){
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v)));
+  ['learn','list','stats','set'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
+  if(v==='learn'&&$('#study').classList.contains('hide'))renderHome();
+  if(v==='list')renderList();if(v==='stats')renderStats();if(v==='set')renderSet();
+  try{if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}catch(e){}
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['learn','list','stats','set'].includes(v))show(v)});
+function refreshAll(){const v=(document.querySelector('#nav [aria-current=true]')||{}).dataset?.v||'learn';if(v==='learn'&&!$('#study').classList.contains('hide')){showCounts()}else show(v)}
+window.addEventListener('pagehide',()=>{saveLocal()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+/* ---------- boot ---------- */
+(async()=>{
+  try{
+    const r=await fetch('words.json');if(!r.ok)throw new Error(r.status);
+    const total=+r.headers.get('Content-Length')||6.2e6;let txt;
+    if(r.body&&r.body.getReader){const rd=r.body.getReader();const parts=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#lmsg').textContent=(got/1e6).toFixed(1).replace('.',',')+' MB';$('#lbar').style.width=Math.min(100,got/total*100)+'%'}
+    txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer())}else txt=await r.text();
+    W=JSON.parse(txt);W.forEach(w=>byRank.set(w[0],w));
+  }catch(e){$('#loading').innerHTML='<p>Die Wortliste konnte nicht geladen werden. Bitte die Seite neu öffnen.</p>';return}
+  $('#loading').classList.add('hide');
+  setSync('lokal');
+  const v=location.hash.slice(1);show(['learn','list','stats','set'].includes(v)?v:'learn');
+  prefetch();
+  connect();
+})();
+}
+</script>
+</body>
+</html>
